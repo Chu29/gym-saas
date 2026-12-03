@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { getApiBaseUrl } from '../../../../../lib/api-url';
 
 // Shape as it comes from / goes to the API.
 interface SaaSPlan {
@@ -74,10 +75,9 @@ export function PlanModal({ isOpen, onClose, onSuccess, initialData }: PlanModal
     setLoading(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
       const url = isEditing
-        ? `${apiUrl}/super-admin/plans/${initialData?.id}`
-        : `${apiUrl}/super-admin/plans`;
+        ? `${getApiBaseUrl()}/super-admin/plans/${initialData?.id}`
+        : `${getApiBaseUrl()}/super-admin/plans`;
 
       const token = localStorage.getItem('token');
 

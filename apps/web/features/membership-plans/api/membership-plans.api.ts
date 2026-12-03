@@ -1,6 +1,5 @@
+import { getApiBaseUrl } from '../../../lib/api-url';
 import type { MembershipPlanFormValues } from '../lib/schema';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 function authHeaders(token?: string): HeadersInit {
   return {
@@ -10,7 +9,7 @@ function authHeaders(token?: string): HeadersInit {
 }
 
 export async function getMembershipPlans(token?: string) {
-  const res = await fetch(`${API_BASE}/membership-plans`, {
+  const res = await fetch(`${getApiBaseUrl()}/membership-plans`, {
     headers: authHeaders(token),
   });
 
@@ -25,7 +24,7 @@ export async function createMembershipPlan(data: MembershipPlanFormValues, token
   const { price, ...rest } = data;
   const payload = { ...rest, priceCents: price };
 
-  const res = await fetch(`${API_BASE}/membership-plans`, {
+  const res = await fetch(`${getApiBaseUrl()}/membership-plans`, {
     method: 'POST',
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -39,7 +38,7 @@ export async function createMembershipPlan(data: MembershipPlanFormValues, token
 }
 
 export async function deactivateMembershipPlan(id: string, token?: string) {
-  const res = await fetch(`${API_BASE}/membership-plans/${id}`, {
+  const res = await fetch(`${getApiBaseUrl()}/membership-plans/${id}`, {
     method: 'DELETE',
     headers: authHeaders(token),
   });

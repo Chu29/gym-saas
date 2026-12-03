@@ -7,6 +7,7 @@ import { MemberModule } from './modules/members/member.module.js';
 import { MembershipPlanModule } from './modules/membership-plans/membership-plan.module.js';
 import { SuperAdminModule } from './modules/super-admin/super-admin.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { PublicCatalogModule } from './public-catalog/public-catalog.module.js';
 import { ServicesModule } from './services/services.module.js';
 import { TenantController } from './tenant/tenant.controller.js';
 import { TenantService } from './tenant/tenant.service.js';
@@ -19,6 +20,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
     AuthModule,
     MemberModule,
     MembershipPlanModule,
+    PublicCatalogModule,
     ServicesModule,
     WebhooksModule,
     SuperAdminModule,

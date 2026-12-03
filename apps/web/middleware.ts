@@ -7,6 +7,7 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/login',
   '/login(.*)',
+  '/sso-callback(.*)',
   '/onboarding',
   '/onboarding(.*)',
 ]);

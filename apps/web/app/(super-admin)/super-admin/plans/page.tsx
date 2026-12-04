@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { getApiBaseUrl } from '../../../../lib/api-url';
 import { PlanModal } from './_components/PlanModal';
 
 interface SaaSPlan {
@@ -26,8 +27,6 @@ export default function PlansPage() {
   // so we can disable just that row's buttons instead of the whole page.
   const [_pendingId, setPendingId] = useState<string | null>(null);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-
   const authHeaders = useCallback((): HeadersInit => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     return {
@@ -40,7 +39,7 @@ export default function PlansPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${apiUrl}/super-admin/plans`, {
+      const res = await fetch(`${getApiBaseUrl()}/super-admin/plans`, {
         headers: authHeaders(),
       });
       if (!res.ok) {
@@ -55,7 +54,7 @@ export default function PlansPage() {
     } finally {
       setLoading(false);
     }
-  }, [apiUrl, authHeaders]);
+  }, [authHeaders]);
 
   useEffect(() => {
     fetchPlans();
@@ -74,7 +73,7 @@ export default function PlansPage() {
   async function _handleTogglePublish(plan: SaaSPlan) {
     setPendingId(plan.id);
     try {
-      const res = await fetch(`${apiUrl}/super-admin/plans/${plan.id}`, {
+      const res = await fetch(`${getApiBaseUrl()}/super-admin/plans/${plan.id}`, {
         method: 'PATCH',
         headers: authHeaders(),
         body: JSON.stringify({ isActive: !plan.isActive }),
@@ -100,7 +99,7 @@ export default function PlansPage() {
 
     setPendingId(plan.id);
     try {
-      const res = await fetch(`${apiUrl}/super-admin/plans/${plan.id}`, {
+      const res = await fetch(`${getApiBaseUrl()}/super-admin/plans/${plan.id}`, {
         method: 'DELETE',
         headers: authHeaders(),
       });

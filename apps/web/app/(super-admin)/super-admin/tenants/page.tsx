@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from '../../../../lib/api-url';
+
 interface Tenant {
   id: string;
   name: string;
@@ -22,8 +24,7 @@ const STATUS_STYLES: Record<Tenant['status'], { badge: string; dot: string }> = 
 
 async function getTenants(): Promise<Tenant[]> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-    const res = await fetch(`${apiUrl}/super-admin/tenants`, {
+    const res = await fetch(`${getApiBaseUrl()}/super-admin/tenants`, {
       cache: 'no-store',
     });
     if (!res.ok) return [];

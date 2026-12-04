@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { getApiBaseUrl } from '../../../../lib/api-url';
 
 interface OnboardingFormProps {
   plan: string;
@@ -33,7 +34,7 @@ export default function OnboardingForm({ plan }: OnboardingFormProps) {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:4000/tenants/onboard', {
+      const response = await fetch(`${getApiBaseUrl()}/tenants/onboard`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

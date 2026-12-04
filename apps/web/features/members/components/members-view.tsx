@@ -178,7 +178,7 @@ export function MembersView() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-7 px-4 py-6 sm:px-7 lg:px-9">
+    <div className="mx-auto max-w-7xl space-y-7 px-4 py-8 sm:px-7 lg:px-10">
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-emerald-800">
@@ -195,7 +195,7 @@ export function MembersView() {
             type="button"
             onClick={exportMembers}
             disabled={!filteredMembers.length}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ArrowDownToLine className="h-4 w-4" />
             Export list
@@ -264,7 +264,7 @@ export function MembersView() {
         />
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-950">Member directory</h2>
@@ -473,12 +473,12 @@ function SummaryCard({
     violet: 'bg-violet-50 text-violet-700',
   };
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-slate-600">{label}</p>
         <span className={`rounded-xl p-2 ${colors[color]}`}>{icon}</span>
       </div>
-      <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950">{value}</p>
+      <p className="mt-3 text-2xl font-bold tracking-tight text-slate-950">{value}</p>
       <p className="mt-1 text-xs text-slate-500">{detail}</p>
     </article>
   );
@@ -651,7 +651,7 @@ function MemberDetailsPanel({
               type="button"
               disabled={busy || member.status !== 'ACTIVE'}
               onClick={onCheckIn}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Check className="h-4 w-4" /> Check in
             </button>

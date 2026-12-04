@@ -1,6 +1,5 @@
 import { auth } from '@clerk/nextjs/server';
-
-const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+import { getApiBaseUrl } from './api-url';
 
 export const SERVICE_CATEGORIES = [
   'SAUNA',
@@ -44,7 +43,7 @@ async function request<T>(
 ): Promise<ApiResult<T>> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(`${getApiBaseUrl()}${path}`, {
       ...init,
       headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
       cache: 'no-store',

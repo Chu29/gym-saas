@@ -1,15 +1,14 @@
-import { SignIn } from '@clerk/nextjs';
+import { AuthExperience } from '../../_components/auth-experience';
 
-export default function LoginPage() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900">Sign In to Your Gym</h1>
-          <p className="mt-2 text-gray-600">Access your gym management dashboard</p>
-        </div>
-        <SignIn fallbackRedirectUrl="/onboarding" />
-      </div>
-    </div>
-  );
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string; plan?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const initialMode = params.mode === 'signup' ? 'signup' : 'signin';
+  const requestedPlan = params.plan;
+  const initialPlan = typeof requestedPlan === 'string' ? requestedPlan.toUpperCase() : 'STARTER';
+
+  return <AuthExperience initialMode={initialMode} initialPlan={initialPlan} />;
 }

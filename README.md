@@ -81,6 +81,17 @@ pnpm dev --filter=web
 pnpm dev --filter=docs
 ```
 
+### Web app API configuration
+
+The web app reads its API origin from `NEXT_PUBLIC_API_URL`. For local development,
+copy `apps/web/.env.example` to `apps/web/.env.local` and keep the local API URL.
+For deployment, set `NEXT_PUBLIC_API_URL` to the publicly reachable HTTPS origin
+of the deployed API in the web host's build environment, then rebuild the web app.
+Because it is a `NEXT_PUBLIC_` variable, the value is included in the client bundle.
+
+Also configure the API's `FRONTEND_URL` to the deployed web app origin so its CORS
+policy permits browser requests from that domain.
+
 ---
 
 ## 📋 Available Scripts

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getApiBaseUrl } from '../../../../lib/api-url';
 
 interface TenantStatusToggleProps {
   tenantId: string;
@@ -16,9 +17,7 @@ export default function TenantStatusToggle({ tenantId, status }: TenantStatusTog
     try {
       setLoading(true);
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-
-      const res = await fetch(`${apiUrl}/super-admin/tenants/${tenantId}`, {
+      const res = await fetch(`${getApiBaseUrl()}/super-admin/tenants/${tenantId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

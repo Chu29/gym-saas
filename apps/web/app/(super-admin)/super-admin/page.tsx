@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from '../../../lib/api-url';
+
 interface DashboardStats {
   totalTenants: number;
   activeTenants: number;
@@ -7,8 +9,7 @@ interface DashboardStats {
 
 async function getStats(): Promise<DashboardStats | null> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-    const res = await fetch(`${apiUrl}/super-admin/stats`, {
+    const res = await fetch(`${getApiBaseUrl()}/super-admin/stats`, {
       cache: 'no-store',
     });
     if (!res.ok) return null;

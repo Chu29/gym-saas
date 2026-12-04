@@ -1,5 +1,5 @@
 import { createClerkClient } from '@clerk/express';
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@repo/database';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTenantDto } from './dto/create-tenant.dto.js';
@@ -16,16 +16,19 @@ export class TenantService {
   async createGymTenant(clerkId: string, dto: CreateTenantDto) {
     const formattedSlug = dto.slug.toLowerCase().trim().replace(/\s+/g, '-');
 
-    // Log the selected plan for debugging
-    if (dto.plan) {
-      this.logger.log(`User ${clerkId} selected plan: ${dto.plan}`);
-    }
-
     // Check if user exists and already has a tenant
     const existingUser = await this.prisma.user.findUnique({
       where: { clerkId },
-      include: { tenant: true },
+      select: { tenantId: true },
     });
+
+    if (existingUser?.tenantId) {
+      const existingTenant = await this.prisma.tenant.findUnique({
+        where: { id: existingUser.tenantId },
+      });
+      if (existingTenant?.slug === formattedSlug) return existingTenant;
+      throw new ConflictException('You already have a gym tenant.');
+    }
 
     const clerkUser = await this.clerkClient.users.getUser(clerkId);
     const ownerEmail = clerkUser.emailAddresses[0]?.emailAddress;
@@ -34,8 +37,10 @@ export class TenantService {
       throw new ConflictException('Your Clerk account does not have an email address.');
     }
 
-    if (existingUser?.tenantId) {
-      throw new ConflictException('You already have a gym tenant.');
+    const planCode = (dto.plan || 'STARTER').trim().toUpperCase();
+    const saasPlan = await this.prisma.saasPlan.findUnique({ where: { code: planCode } });
+    if (!saasPlan?.isActive) {
+      throw new BadRequestException('The selected SaaS plan is unavailable.');
     }
 
     const existingTenant = await this.prisma.tenant.findUnique({
@@ -55,20 +60,24 @@ export class TenantService {
             slug: formattedSlug,
             status: 'TRIAL',
             ownerEmail,
+            saasPlanId: saasPlan.id,
           },
         });
 
         await tx.user.upsert({
           where: { clerkId },
           update: {
+            email: ownerEmail,
+            firstName: clerkUser.firstName ?? '',
+            lastName: clerkUser.lastName ?? '',
             tenantId: newTenant.id,
             role: 'GYM_ADMIN',
           },
           create: {
             clerkId,
-            email: ownerEmail, // Syncs via Clerk Webhook
-            firstName: '',
-            lastName: '',
+            email: ownerEmail,
+            firstName: clerkUser.firstName ?? '',
+            lastName: clerkUser.lastName ?? '',
             role: 'GYM_ADMIN',
             tenantId: newTenant.id,
           },

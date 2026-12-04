@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+import { getApiBaseUrl } from './api-url';
 
 export class ApiError extends Error {
   constructor(
@@ -20,7 +20,7 @@ type WindowWithClerk = Window & {
 };
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const url = `${API_BASE_URL}${path}`;
+  const url = `${getApiBaseUrl()}${path}`;
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

@@ -46,15 +46,16 @@ model Tenant {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  users       User[]
-  members     MemberProfile[]
-  plans       SubscriptionPlan[]
-  services    Service[]
-  rooms       RoomStation[]
-  wallets     MemberWallet[]
-  redemptions ServiceRedemption[]
-  ledger      TokenLedger[]
-  attendance  MemberAttendance[]
+  users         User[]
+  members       MemberProfile[]
+  plans         SubscriptionPlan[]
+  services      Service[]
+  rooms         RoomStation[]
+  wallets       MemberWallet[]
+  redemptions   ServiceRedemption[]
+  ledger        TokenLedger[]
+  attendance    MemberAttendance[]
+  planPurchases MembershipPlanPurchase[]
 
   @@map("tenants")
 }
@@ -116,7 +117,8 @@ model SubscriptionPlan {
   createdAt             DateTime        @default(now())
   deletedAt             DateTime?
 
-  members MemberProfile[]
+  members   MemberProfile[]
+  purchases MembershipPlanPurchase[]
 
   @@index([tenantId, isActive])
   @@index([tenantId, tier])
@@ -160,9 +162,10 @@ model MemberProfile {
   membershipStartsAt    DateTime?
   membershipEndsAt      DateTime?
 
-  wallet      MemberWallet?
-  redemptions ServiceRedemption[]
-  attendance  MemberAttendance[]
+  wallet        MemberWallet?
+  redemptions   ServiceRedemption[]
+  attendance    MemberAttendance[]
+  planPurchases MembershipPlanPurchase[]
 
   @@unique([tenantId, membershipNo])
   @@index([tenantId, status])
@@ -223,6 +226,30 @@ model TokenLedger {
   @@index([tenantId, memberId, createdAt])
   @@index([walletId])
   @@map("token_ledger")
+}
+
+model MembershipPlanPurchase {
+  id             String           @id @default(auto()) @map("_id") @db.ObjectId
+  tenantId       String           @db.ObjectId
+  tenant         Tenant           @relation(fields: [tenantId], references: [id])
+  memberId       String           @db.ObjectId
+  member         MemberProfile    @relation(fields: [memberId], references: [id])
+  planId         String           @db.ObjectId
+  plan           SubscriptionPlan @relation(fields: [planId], references: [id])
+  tier           MembershipTier
+  planName       String
+  priceCents     Int
+  currency       String
+  tokensGranted  Int
+  monthKey       String
+  accessStartsAt DateTime
+  accessEndsAt   DateTime
+  paymentMode    String           @default("SIMULATED")
+  createdAt      DateTime         @default(now())
+
+  @@index([tenantId, memberId, tier, monthKey])
+  @@index([tenantId, memberId, createdAt])
+  @@map("membership_plan_purchases")
 }
 
 enum TransactionType {

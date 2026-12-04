@@ -1,6 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { MembershipTier } from '@repo/database';
-import { Prisma } from '@repo/database';
+import { MembershipTier, Prisma } from '@repo/database';
 import { CreateMembershipPlanDto, UpdateMembershipPlanDto } from './membership-plan.dto.js';
 import { MembershipPlanRepository } from './membership-plan.repository.js';
 

@@ -1,7 +1,7 @@
 // apps/web/features/membership-plans/components/membership-plans-view.tsx
 'use client';
 
-import { Download, Plus, RefreshCw } from 'lucide-react';
+import { ArrowRight, Download, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useMembershipPlans } from '../hooks/use-membership-plans';
 import type { MembershipPlan } from '../types';
@@ -9,10 +9,10 @@ import { CreateMembershipPlanDialog } from './create-membership-plan-dialog';
 import { MembershipPlanFilters } from './membership-plan-filters';
 import { MembershipPlanStats } from './membership-plan-stats';
 import { MembershipPlanTable } from './membership-plan-table';
-import { MembershipPlanTierCards } from './membership-plan-tier-cards';
 
 export function MembershipPlansView() {
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<MembershipPlan | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const { data: plans = [], isLoading, error } = useMembershipPlans();
@@ -27,53 +27,50 @@ export function MembershipPlansView() {
   });
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Title & Top Action Bar (No breadcrumb row) */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-7 lg:px-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Membership Plans</h1>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-bold tracking-tight text-on-surface">Membership Plans</h1>
+            <span className="rounded-full bg-primary-fixed px-3 py-1 text-xs font-semibold text-on-primary-fixed-variant">
               Catalog v2.4
             </span>
           </div>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-on-surface-variant">
             Manage the membership packages available at your gym facility.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-xs hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest px-5 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
           >
-            <Download className="h-4 w-4 text-gray-500" />
+            <Download className="size-4" aria-hidden="true" />
             Export Catalog
           </button>
           <button
             type="button"
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-emerald-800 transition-colors"
+            onClick={() => {
+              setEditingPlan(null);
+              setCreateOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-container px-5 py-2.5 text-sm font-semibold text-on-primary-container transition-colors hover:bg-primary"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" aria-hidden="true" />
             Create Plan
           </button>
         </div>
-      </div>
+      </header>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-2xl border border-error-container bg-error-container/40 p-4 text-sm text-on-error-container">
           Couldn't load membership plans. unable to fetch data from the server. Please try again
           later.
         </div>
       )}
 
-      {/* Stats Row */}
       <MembershipPlanStats plans={plans} />
 
-      {/* Tier Cards Row (enlarged & longer cards) */}
-      <MembershipPlanTierCards plans={plans} />
-
-      {/* Search & Filters */}
       <MembershipPlanFilters
         search={search}
         onSearchChange={setSearch}
@@ -86,30 +83,41 @@ export function MembershipPlansView() {
         }}
       />
 
-      {/* Data Table */}
-      <MembershipPlanTable plans={filtered} isLoading={isLoading} />
+      <MembershipPlanTable
+        plans={filtered}
+        isLoading={isLoading}
+        onEdit={(plan) => {
+          setEditingPlan(plan);
+          setCreateOpen(true);
+        }}
+      />
 
-      {/* Bottom Engine Banner */}
-      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex items-center gap-2.5 text-xs sm:text-sm text-gray-600">
-          <RefreshCw className="h-4 w-4 shrink-0 text-gray-400" />
+      <aside className="flex flex-col gap-4 rounded-[28px] bg-surface-container-low px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex items-center gap-3 text-sm text-on-surface-variant">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container-lowest text-primary">
+            <RefreshCw className="size-4" aria-hidden="true" />
+          </span>
           <p>
-            <span className="font-semibold text-gray-900">
-              Tier Synchronization & Billing Engine
-            </span>{' '}
-            — Plans are linked to the automated billing control. Updates take effect at 00:00 UTC.
+            <span className="font-semibold text-on-surface">Membership plan catalog</span> — Manage
+            your gym&apos;s packages and pricing in one place.
           </p>
         </div>
-        <button
-          type="button"
-          className="shrink-0 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+        <a
+          href="#plan-catalog"
+          className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-semibold text-primary transition-colors hover:text-primary-hover sm:self-center"
         >
-          View Audit History →
-        </button>
-      </div>
+          Browse plans <ArrowRight className="size-4" aria-hidden="true" />
+        </a>
+      </aside>
 
-      {/* Modal Dialog */}
-      <CreateMembershipPlanDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateMembershipPlanDialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setEditingPlan(null);
+        }}
+        plan={editingPlan}
+      />
     </div>
   );
 }

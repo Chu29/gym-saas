@@ -52,7 +52,7 @@ export class MembershipPlanController {
 
   @Delete(':id')
   @Roles(UserRole.GYM_ADMIN)
-  deactivate(@TenantId() tenantId: string, @Param('id') id: string) {
-    return this.service.deactivate(tenantId, id);
+  delete(@TenantId() tenantId: string, @Param('id') id: string) {
+    return this.service.delete(tenantId, id);
   }
 }

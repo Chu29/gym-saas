@@ -189,14 +189,14 @@ export function DashboardView() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] space-y-7 px-4 py-6 sm:px-7 lg:px-9">
+    <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-8 sm:px-7 lg:px-10">
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary">
             <Building2 className="size-4" aria-hidden="true" />
             {gymName}
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-on-surface">
             Good morning, {userLoaded ? memberName : '…'}
           </h1>
           <p className="mt-1.5 text-sm text-on-surface-variant sm:text-base">
@@ -205,13 +205,13 @@ export function DashboardView() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest px-5 py-3 text-sm font-semibold text-on-surface shadow-sm transition hover:bg-surface-container-low"
+            className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest px-5 py-3 text-sm font-semibold text-on-surface transition hover:bg-surface-container-low"
             href="/admin/members"
           >
             View members <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <Link
-            className="inline-flex items-center gap-2 rounded-full bg-primary-container px-5 py-3 text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary"
+            className="inline-flex items-center gap-2 rounded-full bg-primary-container px-5 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary"
             href="/admin/memberships"
           >
             <Plus className="size-4" aria-hidden="true" /> Create plan
@@ -238,7 +238,7 @@ export function DashboardView() {
           const Icon = metric.icon;
           return (
             <article
-              className="rounded-[24px] bg-surface-container-lowest p-5 shadow-sm sm:p-6"
+              className="rounded-[24px] border border-surface-container bg-surface-container-lowest p-4 sm:p-5"
               key={metric.label}
             >
               <div className="flex items-start justify-between gap-3">
@@ -254,7 +254,7 @@ export function DashboardView() {
               <p className="mt-6 text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
                 {metric.label}
               </p>
-              <p className="mt-1 text-3xl font-bold tracking-tight text-on-surface">
+              <p className="mt-1 text-2xl font-bold tracking-tight text-on-surface">
                 {loading ? '—' : metric.value.toLocaleString()}
               </p>
               <p className="mt-2 text-sm text-on-surface-variant">{metric.note}</p>
@@ -264,10 +264,10 @@ export function DashboardView() {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.9fr)]">
-        <section className="flex min-h-[420px] flex-col rounded-[28px] bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <section className="flex min-h-[420px] flex-col rounded-[28px] border border-surface-container bg-surface-container-lowest p-5 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-on-surface">Recent check-ins</h2>
+              <h2 className="text-lg font-bold text-on-surface">Recent check-ins</h2>
               <p className="mt-1 text-sm text-on-surface-variant">
                 Latest attendance recorded for your members
               </p>
@@ -332,10 +332,10 @@ export function DashboardView() {
           </Link>
         </section>
 
-        <section className="flex flex-col rounded-[28px] bg-surface-container-lowest p-5 shadow-sm sm:p-7">
+        <section className="flex flex-col rounded-[28px] border border-surface-container bg-surface-container-lowest p-5 sm:p-7">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-on-surface">Service mix</h2>
+              <h2 className="text-lg font-bold text-on-surface">Service mix</h2>
               <p className="mt-1 text-sm text-on-surface-variant">Active services by category</p>
             </div>
             <span className="flex size-10 items-center justify-center rounded-full bg-surface-container-low text-primary">
@@ -391,7 +391,7 @@ export function DashboardView() {
 
       <section aria-label="Gym setup shortcuts" className="grid gap-4 md:grid-cols-2">
         <Link
-          className="group flex items-center justify-between gap-4 rounded-[24px] bg-surface-container-lowest p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+          className="group flex items-center justify-between gap-4 rounded-[24px] border border-surface-container bg-surface-container-lowest p-5 transition-colors hover:border-outline-variant sm:p-6"
           href="/admin/memberships"
         >
           <span>
@@ -409,7 +409,7 @@ export function DashboardView() {
             <Plus className="size-5" aria-hidden="true" />
           </span>
         </Link>
-        <article className="flex items-center justify-between gap-4 rounded-[24px] bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+        <article className="flex items-center justify-between gap-4 rounded-[24px] border border-surface-container bg-surface-container-lowest p-5 sm:p-6">
           <span>
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               Coming next

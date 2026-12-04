@@ -1,5 +1,6 @@
 import { getApiBaseUrl } from '../../../lib/api-url';
 import type { MembershipPlanFormValues } from '../lib/schema';
+import type { MembershipPlan } from '../types';
 
 function authHeaders(token?: string): HeadersInit {
   return {
@@ -17,7 +18,7 @@ export async function getMembershipPlans(token?: string) {
     throw new Error(`Failed to fetch plans: ${res.statusText}`);
   }
 
-  return res.json();
+  return (await res.json()) as MembershipPlan[];
 }
 
 export async function createMembershipPlan(data: MembershipPlanFormValues, token?: string) {
@@ -34,17 +35,38 @@ export async function createMembershipPlan(data: MembershipPlanFormValues, token
     throw new Error(`Failed to create plan: ${res.statusText}`);
   }
 
-  return res.json();
+  return (await res.json()) as MembershipPlan;
 }
 
-export async function deactivateMembershipPlan(id: string, token?: string) {
+export async function updateMembershipPlan(
+  id: string,
+  data: MembershipPlanFormValues,
+  token?: string,
+) {
+  const { price, ...rest } = data;
+  const payload = { ...rest, priceCents: price };
+
+  const res = await fetch(`${getApiBaseUrl()}/membership-plans/${id}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to update plan: ${res.statusText}`);
+  }
+
+  return (await res.json()) as MembershipPlan;
+}
+
+export async function deleteMembershipPlan(id: string, token?: string) {
   const res = await fetch(`${getApiBaseUrl()}/membership-plans/${id}`, {
     method: 'DELETE',
     headers: authHeaders(token),
   });
 
   if (!res.ok) {
-    throw new Error(`Failed to deactivate plan: ${res.statusText}`);
+    throw new Error(`Failed to delete plan: ${res.statusText}`);
   }
 
   return res.json();

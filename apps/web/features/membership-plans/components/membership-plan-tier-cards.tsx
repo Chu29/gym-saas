@@ -31,7 +31,7 @@ export function MembershipPlanTierCards({ plans }: { plans: MembershipPlan[] }) 
   if (!active.length) return null;
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {active.map((plan, i) => {
         const savings = savingsFor(plans, plan);
         const durationSuffix =
@@ -44,7 +44,7 @@ export function MembershipPlanTierCards({ plans }: { plans: MembershipPlan[] }) 
         return (
           <div
             key={plan.id}
-            className="flex min-h-[350px] flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md"
+            className="flex min-h-[320px] flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300"
           >
             <div>
               {/* Header: Tag & Active status */}
@@ -67,7 +67,7 @@ export function MembershipPlanTierCards({ plans }: { plans: MembershipPlan[] }) 
               {/* Price & Savings Display */}
               <div className="mt-5 rounded-xl bg-gray-50/70 p-3.5 border border-gray-100">
                 <div className="flex items-baseline">
-                  <span className="text-3xl font-extrabold tracking-tight text-gray-900">
+                  <span className="text-2xl font-bold tracking-tight text-gray-900">
                     {formatFCFA(plan.priceCents)}
                   </span>
                   <span className="text-xs font-medium text-gray-500 ml-1">{durationSuffix}</span>

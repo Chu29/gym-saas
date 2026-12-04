@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Check,
   ClipboardCheck,
+  Coins,
   Maximize2,
   Plus,
   ShowerHead,
@@ -14,8 +15,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useId } from 'react';
 import { useForm } from 'react-hook-form';
-import { useCreateMembershipPlan } from '../hooks/use-membership-plans';
+import { z } from 'zod';
+import { useCreateMembershipPlan, useUpdateMembershipPlan } from '../hooks/use-membership-plans';
 import { type MembershipPlanFormValues, membershipPlanFormSchema } from '../lib/schema';
+import type { MembershipPlan } from '../types';
 
 const AVAILABLE_PERKS = [
   { label: 'Full Gym Floor Access', icon: Maximize2 },
@@ -28,11 +31,14 @@ const AVAILABLE_PERKS = [
 export function CreateMembershipPlanDialog({
   open,
   onOpenChange,
+  plan,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  plan?: MembershipPlan | null;
 }) {
   const createPlan = useCreateMembershipPlan();
+  const updatePlan = useUpdateMembershipPlan();
   const id = useId();
   const fieldId = (field: string) => `${id}-${field}`;
   const {
@@ -42,22 +48,54 @@ export function CreateMembershipPlanDialog({
     setValue,
     watch,
     formState: { errors },
-  } = useForm<MembershipPlanFormValues>({
-    resolver: zodResolver(membershipPlanFormSchema) as any,
+  } = useForm<z.input<typeof membershipPlanFormSchema>, unknown, MembershipPlanFormValues>({
+    resolver: zodResolver(membershipPlanFormSchema),
     defaultValues: {
       name: '',
       description: '',
+      tier: 'BRONZE',
+      monthlyTokenAllowance: 40,
       price: 0,
       durationValue: 1,
       durationUnit: 'MONTH',
       billingCycle: 'MONTHLY',
-      isActive: true,
       perks: [],
     },
   });
 
-  const perks = watch('perks');
-  const isActive = watch('isActive');
+  const perks = watch('perks') ?? [];
+  const tier = watch('tier');
+  const monthlyPurchaseLimit = { BRONZE: 4, SILVER: 2, GOLD: 1 }[tier];
+
+  useEffect(() => {
+    if (!open) return;
+    reset(
+      plan
+        ? {
+            name: plan.name,
+            description: plan.description ?? '',
+            tier: plan.tier ?? 'BRONZE',
+            monthlyTokenAllowance: plan.monthlyTokenAllowance ?? 0,
+            price: plan.priceCents,
+            durationValue: plan.durationValue,
+            durationUnit: plan.durationUnit,
+            billingCycle: plan.billingCycle,
+            perks: plan.perks ?? [],
+          }
+        : {
+            name: '',
+            description: '',
+            tier: 'BRONZE',
+            monthlyTokenAllowance: 40,
+            price: 0,
+            durationValue: 1,
+            durationUnit: 'MONTH',
+            billingCycle: 'MONTHLY',
+            perks: [],
+          },
+    );
+  }, [open, plan, reset]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onOpenChange(false);
@@ -70,12 +108,15 @@ export function CreateMembershipPlanDialog({
     setValue('perks', perks.includes(perk) ? perks.filter((p) => p !== perk) : [...perks, perk]);
   }
   function onSubmit(values: MembershipPlanFormValues) {
-    createPlan.mutate(values, {
-      onSuccess: () => {
-        reset();
-        onOpenChange(false);
-      },
-    });
+    const onSuccess = () => {
+      reset();
+      onOpenChange(false);
+    };
+    if (plan) {
+      updatePlan.mutate({ id: plan.id, data: values }, { onSuccess });
+    } else {
+      createPlan.mutate(values, { onSuccess });
+    }
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -85,13 +126,15 @@ export function CreateMembershipPlanDialog({
           <div>
             <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-emerald-600 uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              CATALOG CONFIGURATION
+              {plan ? 'PLAN CONFIGURATION' : 'CATALOG CONFIGURATION'}
             </p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-gray-900">
-              Create Membership Plan
+              {plan ? 'Edit Membership Plan' : 'Create Membership Plan'}
             </h2>
             <p className="mt-0.5 text-xs text-gray-500">
-              Add a new reusable membership package to your gym&apos;s catalog.
+              {plan
+                ? 'Update this plan’s price, included tokens, or membership details.'
+                : 'Add a membership package with included tokens to your gym’s catalog.'}
             </p>
           </div>
           <button
@@ -138,6 +181,55 @@ export function CreateMembershipPlanDialog({
             <p className="mt-1 text-[11px] text-gray-500 leading-tight">
               Short summary outlining key equipment access and member expectations.
             </p>
+          </div>
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label
+                htmlFor={fieldId('tier')}
+                className="mb-1 block text-xs font-bold text-gray-900"
+              >
+                Plan tier *
+              </label>
+              <select
+                id={fieldId('tier')}
+                {...register('tier')}
+                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm font-medium text-gray-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white"
+              >
+                <option value="BRONZE">Bronze</option>
+                <option value="SILVER">Silver</option>
+                <option value="GOLD">Gold</option>
+              </select>
+              <p className="mt-1 text-[11px] text-gray-500">
+                Members can purchase this tier up to {monthlyPurchaseLimit} time
+                {monthlyPurchaseLimit === 1 ? '' : 's'} per month.
+              </p>
+            </div>
+            <div className="min-w-0">
+              <label
+                htmlFor={fieldId('monthlyTokenAllowance')}
+                className="mb-1 block text-xs font-bold text-gray-900"
+              >
+                Tokens included per billing cycle *
+              </label>
+              <div className="flex items-center rounded-lg border border-gray-200 bg-gray-50 focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-1 focus-within:ring-emerald-600">
+                <Coins className="ml-3.5 size-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <input
+                  id={fieldId('monthlyTokenAllowance')}
+                  type="number"
+                  min={0}
+                  step={1}
+                  {...register('monthlyTokenAllowance', { valueAsNumber: true })}
+                  className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm font-medium text-gray-900 outline-none"
+                />
+                <span className="mr-3 text-xs font-semibold text-gray-500">tokens</span>
+              </div>
+              <p className="mt-1 text-[11px] text-gray-500">
+                Token allowance included for each plan billing cycle.
+              </p>
+              {errors.monthlyTokenAllowance && (
+                <p className="mt-1 text-xs text-red-600">{errors.monthlyTokenAllowance.message}</p>
+              )}
+            </div>
           </div>
           {/* Price */}
           <div className="min-w-0">
@@ -231,38 +323,6 @@ export function CreateMembershipPlanDialog({
               Defines automated batch billing generation cadence via POS &amp; Mobile Money.
             </p>
           </div>
-          {/* Active Plan Toggle */}
-          <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50/70 p-3 min-w-0">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-gray-900">Active Plan</span>
-                {isActive && (
-                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-emerald-800">
-                    LIVE
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-gray-500">
-                Immediately available for staff at reception and online signup.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isActive}
-              aria-label="Active Plan"
-              onClick={() => setValue('isActive', !isActive)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isActive ? 'bg-emerald-600' : 'bg-gray-300'
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out ${
-                  isActive ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
           {/* Entitlements / Perks */}
           {/* Entitlements / Perks */}
           <div className="min-w-0">
@@ -318,11 +378,17 @@ export function CreateMembershipPlanDialog({
             </button>
             <button
               type="submit"
-              disabled={createPlan.isPending}
+              disabled={createPlan.isPending || updatePlan.isPending}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-emerald-700 disabled:opacity-60 transition-colors"
             >
               <Plus className="h-4 w-4" />
-              {createPlan.isPending ? 'Creating...' : 'Create Plan'}
+              {createPlan.isPending || updatePlan.isPending
+                ? plan
+                  ? 'Saving...'
+                  : 'Creating...'
+                : plan
+                  ? 'Save Changes'
+                  : 'Create Plan'}
             </button>
           </div>
         </form>

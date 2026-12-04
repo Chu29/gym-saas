@@ -30,7 +30,7 @@ const pillOff =
 const ghostBtn =
   'rounded-full bg-surface-container px-4 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high';
 const primaryBtn =
-  'inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-primary-container px-6 text-sm font-semibold text-on-primary shadow-md transition-colors hover:bg-primary';
+  'inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-primary-container px-6 text-sm font-semibold text-on-primary transition-colors hover:bg-primary';
 
 const STATUS_TABS = [
   { key: 'active', text: 'Active' },
@@ -89,7 +89,7 @@ function Fields({ service }: { service?: Service }) {
 
 function Metric({ label, value, unit }: { label: string; value: string | number; unit: string }) {
   return (
-    <div className="rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+    <div className="rounded-2xl border border-surface-container bg-surface-container-lowest p-4">
       <p className="text-[11px] font-bold text-on-surface-variant">{label}</p>
       <p className="mt-1 flex items-baseline gap-1.5">
         <span className="text-2xl font-semibold">{value}</span>
@@ -160,7 +160,7 @@ export default async function ServicesPage({
             <Metric label="Highest cost" value={highest} unit="tokens / use" />
           </div>
 
-          <div className="grid gap-3 rounded-3xl bg-surface-container-lowest p-4 shadow-sm">
+          <div className="grid gap-3 rounded-3xl border border-surface-container bg-surface-container-lowest p-4">
             <nav aria-label="Status" className="flex gap-2 overflow-x-auto">
               {STATUS_TABS.map((tab) => (
                 <Link
@@ -200,7 +200,7 @@ export default async function ServicesPage({
               {result.message}
             </p>
           ) : visible.length === 0 ? (
-            <p className="rounded-3xl bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant shadow-sm">
+            <p className="rounded-3xl border border-surface-container bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant">
               No services match these filters. Use the form to add one.
             </p>
           ) : (
@@ -210,7 +210,7 @@ export default async function ServicesPage({
                 return (
                   <li
                     key={service.id}
-                    className="grid content-between gap-4 rounded-3xl bg-surface-container-lowest p-6 shadow-sm"
+                    className="grid content-between gap-4 rounded-3xl border border-surface-container bg-surface-container-lowest p-6"
                   >
                     <div className="grid gap-4">
                       <div className="flex items-start justify-between gap-3">
@@ -277,7 +277,7 @@ export default async function ServicesPage({
 
         <section
           id="new-service"
-          className="scroll-mt-24 rounded-3xl bg-surface-container-lowest p-6 shadow-md xl:sticky xl:top-8 xl:col-span-4"
+          className="scroll-mt-24 rounded-3xl border border-surface-container bg-surface-container-lowest p-6 xl:sticky xl:top-8 xl:col-span-4"
         >
           <h2 className="mb-4 text-lg font-semibold">New service</h2>
           <form action={createServiceAction} className="grid gap-5">

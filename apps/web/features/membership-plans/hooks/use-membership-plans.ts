@@ -41,7 +41,26 @@ export function useCreateMembershipPlan() {
   });
 }
 
-export function useDeactivateMembershipPlan() {
+export function useUpdateMembershipPlan() {
+  const { getToken } = useAuth();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: MembershipPlanFormValues }) => {
+      const token = await getToken();
+      return api.updateMembershipPlan(id, data, token ?? undefined);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: KEY });
+      toast.success('Membership plan updated');
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to update plan');
+    },
+  });
+}
+
+export function useDeleteMembershipPlan() {
   const { getToken } = useAuth();
   const qc = useQueryClient();
 
@@ -49,11 +68,14 @@ export function useDeactivateMembershipPlan() {
     mutationFn: async (id: string) => {
       const token = await getToken();
 
-      return api.deactivateMembershipPlan(id, token ?? undefined);
+      return api.deleteMembershipPlan(id, token ?? undefined);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
-      toast.success('Plan deactivated');
+      toast.success('Membership plan deleted');
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to delete plan');
     },
   });
 }

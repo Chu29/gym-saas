@@ -13,13 +13,13 @@ datasource db {
 
 model SaasPlan {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  name          String   // e.g., "Starter", "Pro", "Enterprise"
+  name          String // e.g., "Starter", "Pro", "Enterprise"
   code          String   @unique // STARTER, PRO, ENTERPRISE
-  priceCents    Int      // Subscription cost in cents
+  priceCents    Int // Subscription cost in cents
   currency      String   @default("USD")
-  maxMembers    Int      // Member cap per gym
-  maxStaff      Int      // Staff account cap per gym
-  description   String?  // Optional description for the plan
+  maxMembers    Int // Member cap per gym
+  maxStaff      Int // Staff account cap per gym
+  description   String? // Optional description for the plan
   stripePriceId String?
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
@@ -55,7 +55,6 @@ model Tenant {
   redemptions ServiceRedemption[]
   ledger      TokenLedger[]
   attendance  MemberAttendance[]
-
 
   @@map("tenants")
 }
@@ -98,26 +97,36 @@ enum UserRole {
 }
 
 model SubscriptionPlan {
-  id                    String       @id @default(auto()) @map("_id") @db.ObjectId
-  tenantId              String       @db.ObjectId
-  tenant                Tenant       @relation(fields: [tenantId], references: [id])
+  id                    String          @id @default(auto()) @map("_id") @db.ObjectId
+  tenantId              String          @db.ObjectId
+  tenant                Tenant          @relation(fields: [tenantId], references: [id])
   name                  String
   description           String?
-  monthlyTokenAllowance Int          @default(0)
+  tier                  MembershipTier?
+  monthlyPurchaseLimit  Int?
+  monthlyTokenAllowance Int             @default(0)
   priceCents            Int
-  currency              String       @default("USD")
-  durationValue         Int          @default(1)
-  durationUnit          DurationUnit @default(MONTH)
-  billingCycle          BillingCycle @default(MONTHLY)
-  perks                 String[]     @default([])
+  currency              String          @default("USD")
+  durationValue         Int             @default(1)
+  durationUnit          DurationUnit    @default(MONTH)
+  billingCycle          BillingCycle    @default(MONTHLY)
+  perks                 String[]        @default([])
   tokenExpiryDays       Int?
-  isActive              Boolean      @default(true)
-  createdAt             DateTime     @default(now())
+  isActive              Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  deletedAt             DateTime?
 
   members MemberProfile[]
 
   @@index([tenantId, isActive])
+  @@index([tenantId, tier])
   @@map("subscription_plans")
+}
+
+enum MembershipTier {
+  BRONZE
+  SILVER
+  GOLD
 }
 
 enum DurationUnit {
@@ -132,23 +141,24 @@ enum BillingCycle {
   HALF_YEARLY
   ANNUAL
 }
+
 model MemberProfile {
-  id           String            @id @default(auto()) @map("_id") @db.ObjectId
-  tenantId     String            @db.ObjectId
-  tenant       Tenant            @relation(fields: [tenantId], references: [id])
-  userId       String            @unique @db.ObjectId
-  user         User              @relation(fields: [userId], references: [id])
-  membershipNo String
-  planId       String?           @db.ObjectId
-  plan         SubscriptionPlan? @relation(fields: [planId], references: [id])
-  status       MemberStatus      @default(ACTIVE)
-  joinedAt     DateTime          @default(now())
-  phone        String?
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  tenantId              String            @db.ObjectId
+  tenant                Tenant            @relation(fields: [tenantId], references: [id])
+  userId                String            @unique @db.ObjectId
+  user                  User              @relation(fields: [userId], references: [id])
+  membershipNo          String
+  planId                String?           @db.ObjectId
+  plan                  SubscriptionPlan? @relation(fields: [planId], references: [id])
+  status                MemberStatus      @default(ACTIVE)
+  joinedAt              DateTime          @default(now())
+  phone                 String?
   emergencyContactName  String?
   emergencyContactPhone String?
-  notes        String?
-  membershipStartsAt DateTime?
-  membershipEndsAt   DateTime?
+  notes                 String?
+  membershipStartsAt    DateTime?
+  membershipEndsAt      DateTime?
 
   wallet      MemberWallet?
   redemptions ServiceRedemption[]
